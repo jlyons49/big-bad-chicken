@@ -3,251 +3,266 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Big Bad Chicken - The Hole.io / Katamari Poultry Devourer</title>
-  <meta name="description" content="Control a ferocious chicken, eat seeds, chickens, cows, and skyscrapers, level up to Level 1,000,000, and unlock silly chickens in the shop!">
+  <title>Big Bad Chicken 2.5D — Illustrated Power-Fantasy Devourer</title>
+  <meta name="description" content="Control a comical, ferocious 2.5D chicken. Gobble seeds, cows, moving cars, skyscrapers, and the Moon on your rise to Level 1,000,000!">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- Canvas Screen -->
   <div id="gameContainer">
     <canvas id="gameCanvas"></canvas>
 
-    <!-- Mobile Virtual Joystick Elements -->
+    <!-- Corner Biome Minimap Radar -->
+    <div id="minimapWrap" class="minimap-wrap hidden">
+      <canvas id="minimapCanvas" width="128" height="128"></canvas>
+      <div class="minimap-label">RADAR</div>
+    </div>
+
+    <!-- Mobile Virtual Joystick -->
     <div id="joystickBase" class="joystick-base">
       <div id="joystickThumb" class="joystick-thumb"></div>
     </div>
 
-    <!-- Mobile Dash Action Button -->
-    <button id="dashBtn" class="dash-btn hidden interactive-ui" aria-label="Dash">
-      <div class="dash-inner">
-        <span class="dash-icon">⚡</span>
-        <span class="dash-label">DASH</span>
-      </div>
+    <!-- Mobile Dash / Lunge Action Button -->
+    <button id="dashBtn" class="dash-btn hidden interactive-ui" aria-label="Dash Lunge">
+      <span class="dash-icon">⚡</span>
+      <span class="dash-label">DASH</span>
     </button>
 
-    <!-- Top Milestone Banner -->
+    <!-- Biome Arrival Toast & Milestone Banner -->
+    <div id="biomeToast" class="biome-toast"></div>
     <div id="milestoneBanner" class="milestone-banner"></div>
 
     <!-- IN-GAME HUD -->
     <div id="gameHUD" class="game-hud">
-      <!-- Hunger Bar (Top Left) -->
-      <div id="hungerContainer" class="hud-card hunger-card">
-        <div class="hud-label-row">
-          <span class="hud-icon">🍗</span>
-          <span class="hud-label">HUNGER</span>
-          <span id="hungerText" class="hud-value">100%</span>
+      <!-- Top Left: Hunger, Stamina & Biome -->
+      <div class="hud-left-group">
+        <div id="hungerContainer" class="comic-card hunger-card">
+          <div class="bar-header-row">
+            <span class="bar-label">🍗 HUNGER</span>
+            <span id="hungerText" class="bar-value">100%</span>
+          </div>
+          <div class="bar-track hunger-track">
+            <div id="hungerFill" class="bar-fill hunger-fill" style="width: 100%;"></div>
+          </div>
+          <div class="stamina-row">
+            <span class="stamina-tag">⚡</span>
+            <div class="bar-track stamina-track">
+              <div id="staminaFill" class="bar-fill stamina-fill" style="width: 100%;"></div>
+            </div>
+          </div>
         </div>
-        <div class="bar-track hunger-track">
-          <div id="hungerFill" class="bar-fill hunger-fill" style="width: 100%;"></div>
-        </div>
+        <div id="biomePill" class="biome-pill">🐣 Sunny Coop &amp; Backyard</div>
       </div>
 
-      <!-- Exponential Level Bar (Top Center) -->
-      <div id="levelContainer" class="hud-card level-card">
-        <div class="level-top-row">
-          <span id="levelBadge" class="level-badge">🐣</span>
-          <div class="level-info">
+      <!-- Top Center: Scale, Level & Feast Frenzy -->
+      <div class="hud-center-group">
+        <div id="levelContainer" class="comic-card level-card">
+          <div id="levelBadge" class="level-badge">🐣</div>
+          <div class="level-meta">
             <div class="level-title-row">
               <span id="levelTitle" class="level-title">Hatchling</span>
-              <span class="level-tag">LVL <strong id="levelNumber">1</strong></span>
+              <span class="scale-pill" id="levelHeight">15 cm</span>
+              <span class="lvl-pill">LVL <strong id="levelNumber">1</strong></span>
             </div>
             <div class="bar-track level-track">
               <div id="levelFill" class="bar-fill level-fill" style="width: 0%;"></div>
             </div>
           </div>
         </div>
+
+        <div id="frenzyBarWrap" class="frenzy-bar-wrap">
+          <div id="frenzyFill" class="frenzy-fill" style="width: 0%;"></div>
+          <span id="frenzyLabel" class="frenzy-label">FRENZY 0%</span>
+        </div>
+
+        <div id="comboBadge" class="combo-badge">
+          <span id="comboText">🔥 2x COMBO</span>
+        </div>
       </div>
 
-      <!-- HUD Right Actions: Timer, Coins & Pause -->
+      <!-- Top Right: Timer/Par, Coins, Audio & Pause -->
       <div class="hud-right-group">
-        <div id="hudTimerCard" class="hud-card timer-card">
-          <div class="timer-row">
-            <span class="timer-icon">⏱️</span>
-            <span id="hudRunTimer" class="timer-value">0:00</span>
-          </div>
-          <span id="hudNextThreshold" class="timer-threshold">Next: Lvl 10 &lt; 0:25</span>
+        <div id="hudTimerCard" class="comic-card timer-card on-pace">
+          <div class="timer-top">⏱️ <span id="hudRunTimer">0:00</span></div>
+          <div id="hudNextThreshold" class="timer-par">Par: Lvl 10 &lt; 0:30</div>
         </div>
-        <div id="hudCoinCard" class="hud-card coin-card">
-          <span class="coin-icon">🪙</span>
-          <span id="hudCoins" class="coin-value">0</span>
+        <div id="hudCoinCard" class="comic-card coin-card">
+          <span class="coin-chip"></span>
+          <span id="hudCoins">0</span>
         </div>
-        <button id="pauseBtn" class="hud-circle-btn interactive-ui" title="Pause Game">⏸️</button>
+        <div class="hud-btn-stack">
+          <button id="hudSoundBtn" class="comic-icon-btn interactive-ui" title="Toggle Sound (M)">🔊</button>
+          <button id="hudMusicBtn" class="comic-icon-btn interactive-ui" title="Toggle Music">🎵</button>
+          <button id="pauseBtn" class="comic-icon-btn interactive-ui" title="Pause (Esc / P)">⏸️</button>
+        </div>
       </div>
 
-      <!-- Combo Indicator -->
-      <div id="comboBadge" class="combo-badge">
-        <span class="combo-fire">🔥</span>
-        <span id="comboText" class="combo-text">2x COMBO</span>
+      <!-- Ephemeral Control Hint -->
+      <div id="controlHint" class="control-hint">
+        Move: <strong>WASD / Arrows</strong> or <strong>Drag Mouse</strong> &bull; Dash Lunge: <strong>Space / Shift</strong> &bull; Follow yellow arrow to feast!
       </div>
     </div>
 
     <!-- MAIN MENU OVERLAY -->
     <div id="mainMenu" class="modal-overlay active">
-      <div class="menu-content">
-        <!-- Back to Arcade Portal Link -->
-        <a href="../../index.html" class="portal-back-btn" title="Return to Hefty Raccoon Arcade">
-          <span>←</span> Arcade Portal
-        </a>
-
-        <!-- Sound & Music Toggles (Top Corner) -->
-        <div class="menu-audio-controls">
-          <button id="soundToggleBtn" class="audio-btn interactive-ui" title="Toggle Sound">🔊</button>
-          <button id="musicToggleBtn" class="audio-btn interactive-ui" title="Toggle Music">🎵</button>
+      <div class="menu-shell">
+        <div class="menu-top-bar">
+          <div class="menu-links">
+            <a href="../../index.html" class="nav-pill interactive-ui">← Arcade Portal</a>
+            <a href="legacy/index.html" class="nav-pill secondary interactive-ui">🕹️ Classic v1</a>
+          </div>
+          <div class="menu-audio">
+            <button id="soundToggleBtn" class="comic-icon-btn interactive-ui" title="Toggle Sound">🔊</button>
+            <button id="musicToggleBtn" class="comic-icon-btn interactive-ui" title="Toggle Music">🎵</button>
+          </div>
         </div>
 
-        <div class="title-container">
-          <div class="title-chicken-icon">🐔</div>
+        <div class="menu-hero">
+          <div class="title-badge">2.5D ILLUSTRATED EDITION</div>
           <h1 class="game-title">
-            <span class="title-big">BIG BAD</span>
-            <span class="title-chicken">CHICKEN</span>
+            <span class="title-top">BIG BAD</span>
+            <span class="title-bottom">CHICKEN</span>
           </h1>
-          <p class="tagline">Eat seeds. Eat cows. Eat skyscrapers. Climb to <strong>Level 1,000,000</strong>!</p>
+          <p class="tagline">Peck seeds, smash barns, swallow skyscrapers, and devour <strong>The Moon</strong> on your rise to Level 1,000,000!</p>
         </div>
 
-        <!-- Equipped Skin Preview Card -->
         <div class="equipped-card">
-          <div class="preview-canvas-wrap">
-            <canvas id="equippedPreviewCanvas" width="90" height="90"></canvas>
+          <div class="equipped-portrait-wrap">
+            <canvas id="equippedPreviewCanvas" width="112" height="112"></canvas>
           </div>
-          <div class="equipped-details">
-            <div class="equipped-badge">CURRENT CHICKEN</div>
+          <div class="equipped-info">
+            <div class="equipped-tag">READY TO FEAST</div>
             <h2 id="equippedSkinName" class="equipped-name">Classic Clucker</h2>
-            <p id="equippedSkinPerk" class="equipped-perk">Ready to peck everything into oblivion</p>
+            <p id="equippedSkinPerk" class="equipped-perk">+10% Balanced Growth Rate &amp; Crisp Feather Trails</p>
           </div>
         </div>
 
-        <!-- Main Action Buttons -->
-        <div class="menu-action-buttons">
-          <button id="playBtn" class="btn btn-primary play-btn">
-            <span class="btn-icon">▶</span> START DEVOURING
-          </button>
-          <button id="shopBtn" class="btn btn-secondary shop-btn">
-            <span class="btn-icon">🛒</span> CHICKEN SHOP
-          </button>
-        </div>
-
-        <!-- How to get Coins Guide -->
-        <div class="coin-guide-card">
-          <span class="coin-guide-icon">🪙</span>
-          <div class="coin-guide-text">
-            <strong>HOW TO EARN COINS:</strong>
-            <p>Coins are awarded <em>only</em> by reaching Level Milestones within speed thresholds (e.g. Level 10 &lt; 25s, Level 50 &lt; 60s)! Eating food gives 0 coins—you must feast fast to beat the clock!</p>
+        <div class="menu-actions">
+          <button id="playBtn" class="comic-btn btn-play interactive-ui">▶ START FEASTING</button>
+          <div class="menu-sub-actions">
+            <button id="shopBtn" class="comic-btn btn-coop interactive-ui">🐔 CHICKEN COOP</button>
+            <button id="feastBtn" class="comic-btn btn-feast interactive-ui">📖 FEASTOPEDIA</button>
           </div>
         </div>
 
-        <!-- Career Stats Strip -->
         <div class="stats-strip">
-          <div class="stat-box">
-            <div class="stat-label">COINS</div>
-            <div id="menuCoins" class="stat-val">0</div>
+          <div class="stat-pill">
+            <span class="stat-lbl">COINS</span>
+            <span id="menuCoins" class="stat-val">0</span>
           </div>
-          <div class="stat-box">
-            <div class="stat-label">HIGH SCORE</div>
-            <div id="menuHighScore" class="stat-val">0</div>
+          <div class="stat-pill">
+            <span class="stat-lbl">HIGH SCORE</span>
+            <span id="menuHighScore" class="stat-val">0</span>
           </div>
-          <div class="stat-box">
-            <div class="stat-label">MAX LEVEL</div>
-            <div id="menuMaxLevel" class="stat-val">1</div>
+          <div class="stat-pill">
+            <span class="stat-lbl">MAX LEVEL</span>
+            <span id="menuMaxLevel" class="stat-val">1</span>
           </div>
-        </div>
-
-        <!-- Control Instructions (Phone & Desktop) -->
-        <div class="instructions-card">
-          <div class="instruction-col">
-            <span class="platform-icon">📱</span>
-            <strong>Mobile:</strong> Drag anywhere to steer. Tap <strong>⚡ DASH</strong> to sprint.
+          <div class="stat-pill">
+            <span class="stat-lbl">MAX HEIGHT</span>
+            <span id="menuMaxHeight" class="stat-val">15 cm</span>
           </div>
-          <div class="instruction-col">
-            <span class="platform-icon">💻</span>
-            <strong>Desktop:</strong> <strong>WASD / Arrows</strong> or <strong>Mouse</strong> to steer. <strong>Spacebar</strong> to sprint.
+          <div class="stat-pill">
+            <span class="stat-lbl">FEASTOPEDIA</span>
+            <span id="menuFeastCount" class="stat-val">0/48</span>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- CHICKEN SHOP MODAL -->
+    <!-- CHICKEN COOP SHOP MODAL -->
     <div id="shopModal" class="modal-overlay">
-      <div class="modal-card shop-modal-card">
+      <div class="comic-modal shop-modal">
         <div class="modal-header">
-          <div class="header-title-wrap">
-            <h2 class="modal-title">🐔 CHICKEN SHOP</h2>
-            <div class="shop-balance">
-              <span class="coin-icon">🪙</span>
-              <span id="shopCoins">0</span>
-            </div>
+          <div>
+            <h2 class="modal-title">🐔 CHICKEN COOP</h2>
+            <p class="modal-sub">Unlock power-packed breeds with coins from Milestones, Golden Snacks &amp; Piñatas!</p>
           </div>
-          <button id="closeShopBtn" class="btn-close interactive-ui" aria-label="Close Shop">✕</button>
+          <div class="modal-header-right">
+            <div class="balance-pill"><span class="coin-chip"></span> <span id="shopCoins">0</span></div>
+            <button id="closeShopBtn" class="comic-close-btn interactive-ui" aria-label="Close Shop">✕</button>
+          </div>
         </div>
-        <p class="shop-desc">Spend your coins on silly, overpowered breeds of chickens!</p>
+        <div id="shopItemsContainer" class="shop-grid"></div>
+      </div>
+    </div>
 
-        <div id="shopItemsContainer" class="shop-grid">
-          <!-- Dynamically populated by shop.js -->
+    <!-- FEASTOPEDIA COLLECTION MODAL -->
+    <div id="feastModal" class="modal-overlay">
+      <div class="comic-modal feast-modal">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title">📖 FEASTOPEDIA</h2>
+            <p class="modal-sub">Devour everything from Backyard Seeds to Lunar Moons to complete the encyclopedia.</p>
+          </div>
+          <div class="modal-header-right">
+            <div id="feastProgressText" class="balance-pill">0 / 48 Discovered</div>
+            <button id="closeFeastBtn" class="comic-close-btn interactive-ui" aria-label="Close Feastopedia">✕</button>
+          </div>
         </div>
+        <div id="feastContainer" class="feast-sections"></div>
       </div>
     </div>
 
     <!-- PAUSE MODAL -->
     <div id="pauseModal" class="modal-overlay">
-      <div class="modal-card pause-modal-card">
-        <h2 class="modal-title">PAUSED</h2>
-        <div class="pause-actions">
-          <button id="resumeBtn" class="btn btn-primary">RESUME</button>
-          <button id="restartBtn" class="btn btn-secondary">RESTART RUN</button>
-          <button id="quitBtn" class="btn btn-outline">MAIN MENU</button>
-          <a href="../../index.html" class="portal-link-btn">← ARCADE PORTAL</a>
+      <div class="comic-modal compact-modal">
+        <h2 class="modal-title">⏸️ FEAST PAUSED</h2>
+        <p class="modal-sub">Catch your breath before the next chomp!</p>
+        <div class="modal-btn-stack">
+          <button id="resumeBtn" class="comic-btn btn-play interactive-ui">▶ RESUME</button>
+          <button id="restartBtn" class="comic-btn btn-coop interactive-ui">🔄 RESTART RUN</button>
+          <button id="quitBtn" class="comic-btn btn-neutral interactive-ui">🏠 MAIN MENU</button>
         </div>
       </div>
     </div>
 
-    <!-- GAME OVER MODAL -->
+    <!-- COSMIC VICTORY MODAL -->
+    <div id="victoryModal" class="modal-overlay">
+      <div class="comic-modal compact-modal victory-modal">
+        <div class="victory-emoji">🌌🐔🌕</div>
+        <h2 class="modal-title">COSMIC VICTORY!</h2>
+        <p class="modal-sub">You reached cosmic proportions and conquered the universe!</p>
+        <div class="summary-stats">
+          <div class="sum-row"><span>Run Time</span><strong id="victoryTime">0:00</strong></div>
+          <div class="sum-row"><span>Score</span><strong id="victoryScore">0</strong></div>
+          <div class="sum-row gold"><span>Coins Earned</span><strong id="victoryCoins">+0</strong></div>
+        </div>
+        <div class="modal-btn-stack">
+          <button id="endlessBtn" class="comic-btn btn-play interactive-ui">♾️ KEEP PLAYING (ENDLESS)</button>
+          <button id="victoryFinishBtn" class="comic-btn btn-coop interactive-ui">🏆 FINISH &amp; CLAIM REWARDS</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RUN SUMMARY / GAME OVER MODAL -->
     <div id="gameOverModal" class="modal-overlay">
-      <div class="modal-card game-over-card">
-        <div class="game-over-icon">💀</div>
-        <h2 class="modal-title game-over-title">HUNGER DEPLETED!</h2>
-        <p class="game-over-sub">Your chicken starved! You must never stop feasting!</p>
-
-        <div class="game-over-stats">
-          <div class="go-stat-row highlight">
-            <span>Peak Level:</span>
-            <strong id="gameOverLevel">1</strong>
-          </div>
-          <div class="go-stat-row">
-            <span>Title Reached:</span>
-            <strong id="gameOverTitle">🐣 Hatchling</strong>
-          </div>
-          <div class="go-stat-row">
-            <span>Final Score:</span>
-            <strong id="gameOverScore">0</strong>
-          </div>
-          <div class="go-stat-row">
-            <span>Items Eaten:</span>
-            <strong id="gameOverEaten">0</strong>
-          </div>
-          <div class="go-stat-row">
-            <span>Survival Time:</span>
-            <strong id="gameOverTime">0:00</strong>
-          </div>
-          <div class="go-stat-row coins-earned">
-            <span>Coins Earned:</span>
-            <strong id="gameOverCoins">+0</strong>
-          </div>
+      <div class="comic-modal compact-modal summary-modal">
+        <div class="victory-emoji">🐔✨</div>
+        <h2 id="summaryHeaderTitle" class="modal-title">FEAST COMPLETE!</h2>
+        <p id="summaryHeaderSub" class="modal-sub">Look at the size of that bird!</p>
+        <div class="summary-stats">
+          <div class="sum-row highlight"><span>Peak Level</span><strong id="gameOverLevel">1</strong></div>
+          <div class="sum-row"><span>Peak Height</span><strong id="gameOverHeight">15 cm</strong></div>
+          <div class="sum-row"><span>Biggest Thing Devoured</span><strong id="gameOverBiggest">Wheat Grain</strong></div>
+          <div class="sum-row"><span>Final Score</span><strong id="gameOverScore">0</strong></div>
+          <div class="sum-row"><span>Items Eaten</span><strong id="gameOverEaten">0</strong></div>
+          <div class="sum-row"><span>Survival Time</span><strong id="gameOverTime">0:00</strong></div>
+          <div class="sum-row"><span>Feastopedia</span><strong id="gameOverDiscoveries">+0 New</strong></div>
+          <div class="sum-row gold"><span>Coins Earned</span><strong id="gameOverCoins">+0</strong></div>
         </div>
-
-        <div class="game-over-actions">
-          <button id="playAgainBtn" class="btn btn-primary">PECK AGAIN</button>
-          <button id="gameOverMenuBtn" class="btn btn-secondary">MAIN MENU</button>
+        <div class="modal-btn-stack">
+          <button id="playAgainBtn" class="comic-btn btn-play interactive-ui">▶ PECK AGAIN</button>
+          <button id="gameOverMenuBtn" class="comic-btn btn-neutral interactive-ui">🏠 MAIN MENU</button>
         </div>
       </div>
     </div>
-
   </div>
 
-  <!-- Scripts -->
-  <script type="module" src="js/game.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
